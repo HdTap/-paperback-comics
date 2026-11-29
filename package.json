@@ -1,0 +1,24 @@
+{
+  "name": "paperback08-extension-starter",
+  "version": "0.1.0",
+  "repositoryName": "Paperback 0.8 Extension Starter",
+  "description": "Starter scaffold for a Paperback 0.8 extension; no website scraper included.",
+  "main": "lib/index.js",
+  "scripts": {
+    "migrate": "npx paperback migrate",
+    "bundle": "npx paperback bundle",
+    "serve": "npx paperback serve",
+    "dev": "npx nodemon --watch \"**/*.ts\" --ext \"js ts\" --exec \"npm run serve\""
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^4.25.0",
+    "@typescript-eslint/parser": "^4.25.0",
+    "eslint": "^7.27.0",
+    "eslint-plugin-modules-newline": "^0.0.6",
+    "typescript": "^4.3.2"
+  },
+  "dependencies": {
+    "@paperback/toolchain": "^0.8.0-alpha.38",
+    "@paperback/types": "^0.8.0-alpha.38"
+  }
+}
