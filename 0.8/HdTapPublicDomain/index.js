@@ -486,14 +486,14 @@ function pageImage(name) {
         && !name.startsWith("__");
 }
 exports.HdTapPublicDomainInfo = {
-    version: "1.0.0",
+    version: "1.0.1",
     name: "HdTap Public Domain Comics",
     description: "Search and read comics explicitly marked Public Domain or CC0 in the Internet Archive.",
     author: "HdTap",
     icon: "icon.png",
     contentRating: types_1.ContentRating.MATURE,
     websiteBaseURL: "https://archive.org",
-    intents: types_1.SourceIntents.MANGA_CHAPTERS,
+    intents: types_1.SourceIntents.MANGA_CHAPTERS | types_1.SourceIntents.HOMEPAGE_SECTIONS,
     sourceTags: [],
 };
 class HdTapPublicDomainComics extends types_1.Source {
@@ -516,6 +516,49 @@ class HdTapPublicDomainComics extends types_1.Source {
     }
     async getItem(identifier) {
         return this.getJson(`${API}/metadata/${encodeURIComponent(identifier)}`);
+    }
+    async getArchiveResults(sort) {
+        const licenseQuery = "(licenseurl:http*publicdomain* OR licenseurl:http*zero*)";
+        const params = new URLSearchParams({
+            q: `${licenseQuery} AND (mediatype:texts OR mediatype:image)`,
+            "fl[]": "identifier,title,creator,date,description,licenseurl",
+            rows: "12",
+            output: "json",
+            "sort[]": sort,
+        });
+        const data = await this.getJson(`${API}/advancedsearch.php?${params.toString()}`);
+        return (data.response?.docs ?? [])
+            .filter((doc) => !!doc.identifier && isApprovedLicense(doc.licenseurl))
+            .map((doc) => App.createPartialSourceManga({
+            mangaId: doc.identifier,
+            title: first(doc.title) || doc.identifier,
+            image: `https://archive.org/services/img/${encodeURIComponent(doc.identifier)}`,
+            subtitle: [first(doc.creator), doc.date].filter(Boolean).join(" • "),
+        }));
+    }
+    async getHomePageSections(sectionCallback) {
+        const sections = [
+            {
+                id: "popular",
+                title: "Popular Public-Domain Comics",
+                sort: "downloads desc",
+            },
+            {
+                id: "recent",
+                title: "Recently Added Public-Domain Comics",
+                sort: "publicdate desc",
+            },
+        ];
+        for (const item of sections) {
+            const section = App.createHomeSection({
+                id: item.id,
+                title: item.title,
+                containsMoreItems: false,
+                type: types_1.HomeSectionType.singleRowNormal,
+                items: await this.getArchiveResults(item.sort),
+            });
+            sectionCallback(section);
+        }
     }
     async getSearchResults(query, metadata) {
         const page = Math.max(1, Number(metadata?.page ?? 1));
