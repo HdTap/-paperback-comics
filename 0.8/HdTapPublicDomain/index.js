@@ -521,12 +521,13 @@ class HdTapPublicDomainComics extends types_1.Source {
         const page = Math.max(1, Number(metadata?.page ?? 1));
         const searchText = (query.title ?? "").trim();
         const escaped = searchText.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-        const licenseQuery = PUBLIC_DOMAIN_LICENSES
-            .map((license) => `licenseurl:"${license}"`)
-            .join(" OR ");
+        // Internet Archive's documented license search uses wildcard terms,
+        // not exact quoted license URLs. Keep the exact allowlist check below
+        // as the final rights filter.
+        const licenseQuery = "(licenseurl:http*publicdomain* OR licenseurl:http*zero*)";
         const queryText = searchText
-            ? `(${licenseQuery}) AND mediatype:texts AND title:"${escaped}"`
-            : `(${licenseQuery}) AND mediatype:texts`;
+            ? `${licenseQuery} AND (mediatype:texts OR mediatype:image) AND title:"${escaped}"`
+            : `${licenseQuery} AND (mediatype:texts OR mediatype:image)`;
         const params = new URLSearchParams({
             q: queryText,
             "fl[]": "identifier,title,creator,date,description,licenseurl",
