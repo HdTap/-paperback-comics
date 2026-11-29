@@ -496,8 +496,10 @@ exports.HdTapPublicDomainInfo = {
     intents: types_1.SourceIntents.MANGA_CHAPTERS,
     sourceTags: [],
 };
-class HdTapPublicDomainComics {
+class HdTapPublicDomainComics extends types_1.Source {
     constructor() {
+        super(...arguments);
+        this.stateManager = App.createSourceStateManager();
         this.requestManager = App.createRequestManager({
             requestsPerSecond: 2,
             requestTimeout: 30000,
