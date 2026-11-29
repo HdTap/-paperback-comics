@@ -1,10 +1,11 @@
 {
-  "name": "paperback08-extension-starter",
-  "version": "0.1.0",
-  "repositoryName": "Paperback 0.8 Extension Starter",
-  "description": "Starter scaffold for a Paperback 0.8 extension; no website scraper included.",
+  "name": "hdtap-paperback-public-domain-comics",
+  "version": "1.0.0",
+  "repositoryName": "HdTap Public Domain Comics",
+  "description": "Paperback 0.8 source for Internet Archive comics explicitly marked Public Domain or CC0.",
   "main": "lib/index.js",
   "scripts": {
+    "test": "npx paperback test",
     "migrate": "npx paperback migrate",
     "bundle": "npx paperback bundle",
     "serve": "npx paperback serve",
@@ -12,13 +13,13 @@
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^4.25.0",
-    "@typescript-eslint/parser": "^4.25.0",
+    "@typescript-eslint/parser": "^4.3.2",
     "eslint": "^7.27.0",
     "eslint-plugin-modules-newline": "^0.0.6",
     "typescript": "^4.3.2"
   },
   "dependencies": {
-    "@paperback/toolchain": "^0.8.0-alpha.38",
-    "@paperback/types": "^0.8.0-alpha.38"
+    "@paperback/toolchain": "0.8.0-alpha.47",
+    "@paperback/types": "0.8.0-alpha.47"
   }
 }
