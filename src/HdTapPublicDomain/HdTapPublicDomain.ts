@@ -4,6 +4,9 @@ import {
     ChapterProviding,
     ContentRating,
     MangaProviding,
+    HomePageSectionsProviding,
+    HomeSection,
+    HomeSectionType,
     PagedResults,
     SearchRequest,
     SearchResultsProviding,
@@ -63,18 +66,18 @@ function pageImage(name: string): boolean {
 }
 
 export const HdTapPublicDomainInfo: SourceInfo = {
-    version: "1.0.0",
+    version: "1.0.1",
     name: "HdTap Public Domain Comics",
     description: "Search and read comics explicitly marked Public Domain or CC0 in the Internet Archive.",
     author: "HdTap",
     icon: "icon.png",
     contentRating: ContentRating.MATURE,
     websiteBaseURL: "https://archive.org",
-    intents: SourceIntents.MANGA_CHAPTERS,
+    intents: SourceIntents.MANGA_CHAPTERS | SourceIntents.HOMEPAGE_SECTIONS,
     sourceTags: [],
 };
 
-export class HdTapPublicDomainComics extends Source implements MangaProviding, ChapterProviding, SearchResultsProviding {
+export class HdTapPublicDomainComics extends Source implements MangaProviding, ChapterProviding, SearchResultsProviding, HomePageSectionsProviding {
     stateManager = App.createSourceStateManager();
     requestManager = App.createRequestManager({
         requestsPerSecond: 2,
@@ -93,6 +96,53 @@ export class HdTapPublicDomainComics extends Source implements MangaProviding, C
 
     private async getItem(identifier: string): Promise<ArchiveMetadata> {
         return this.getJson<ArchiveMetadata>(`${API}/metadata/${encodeURIComponent(identifier)}`);
+    }
+
+    private async getArchiveResults(sort: string): Promise<PartialSourceManga[]> {
+        const licenseQuery = "(licenseurl:http*publicdomain* OR licenseurl:http*zero*)";
+        const params = new URLSearchParams({
+            q: `${licenseQuery} AND (mediatype:texts OR mediatype:image)`,
+            "fl[]": "identifier,title,creator,date,description,licenseurl",
+            rows: "12",
+            output: "json",
+            "sort[]": sort,
+        });
+        const data = await this.getJson<{ response?: { docs?: ArchiveDoc[] } }>(
+            `${API}/advancedsearch.php?${params.toString()}`
+        );
+        return (data.response?.docs ?? [])
+            .filter((doc) => !!doc.identifier && isApprovedLicense(doc.licenseurl))
+            .map((doc) => App.createPartialSourceManga({
+                mangaId: doc.identifier,
+                title: first(doc.title) || doc.identifier,
+                image: `https://archive.org/services/img/${encodeURIComponent(doc.identifier)}`,
+                subtitle: [first(doc.creator), doc.date].filter(Boolean).join(" • "),
+            }));
+    }
+
+    async getHomePageSections(sectionCallback: (section: HomeSection) => void): Promise<void> {
+        const sections = [
+            {
+                id: "popular",
+                title: "Popular Public-Domain Comics",
+                sort: "downloads desc",
+            },
+            {
+                id: "recent",
+                title: "Recently Added Public-Domain Comics",
+                sort: "publicdate desc",
+            },
+        ];
+        for (const item of sections) {
+            const section = App.createHomeSection({
+                id: item.id,
+                title: item.title,
+                containsMoreItems: false,
+                type: HomeSectionType.singleRowNormal,
+                items: await this.getArchiveResults(item.sort),
+            });
+            sectionCallback(section);
+        }
     }
 
     async getSearchResults(query: SearchRequest, metadata: any): Promise<PagedResults> {
