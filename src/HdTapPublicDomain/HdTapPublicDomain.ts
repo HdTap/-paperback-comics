@@ -8,6 +8,7 @@ import {
     SearchRequest,
     SearchResultsProviding,
     SourceInfo,
+    Source,
     SourceIntents,
     SourceManga,
     PartialSourceManga,
@@ -73,7 +74,8 @@ export const HdTapPublicDomainInfo: SourceInfo = {
     sourceTags: [],
 };
 
-export class HdTapPublicDomainComics implements MangaProviding, ChapterProviding, SearchResultsProviding {
+export class HdTapPublicDomainComics extends Source implements MangaProviding, ChapterProviding, SearchResultsProviding {
+    stateManager = App.createSourceStateManager();
     requestManager = App.createRequestManager({
         requestsPerSecond: 2,
         requestTimeout: 30000,
